@@ -48,7 +48,9 @@ export default function TargetsPage() {
 
   const save = useMutation({
     mutationFn: (body: { metric: string; period: string; targetValue: number }) =>
-      backendRequest('/targets', { method: 'POST', body: JSON.stringify(body) }),
+      // scopedHref carries the selected master so the target saves for THAT master
+      // (empty master = company-wide), matching the list view.
+      backendRequest(scopedHref('/targets'), { method: 'POST', body: JSON.stringify(body) }),
     onSuccess: () => { setValue(''); qc.invalidateQueries({ queryKey: ['targets', tenantId] }); },
   });
   const del = useMutation({
@@ -76,7 +78,7 @@ export default function TargetsPage() {
 
         {!tenantId ? <div className="banner2">Select a company on the SaaS console first.</div> : null}
 
-        {masterId ? <div className="banner2">Actuals show Master {masterId}&apos;s contribution toward company-wide targets. Editing a target affects the whole company.</div> : null}
+        {masterId ? <div className="banner2">Showing targets for Master {masterId}. Targets you set here apply to this master only. Switch to All masters for company-wide targets.</div> : null}
         {query.isError ? <div role="alert" className="banner2">{query.error.message}</div> : null}
         <div className="panel">
           <div className="panel-head"><h3>Set a target</h3></div>
